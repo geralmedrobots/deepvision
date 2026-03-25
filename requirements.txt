@@ -1,0 +1,12 @@
+# DeepVision - Requirements
+# Python 3.13+
+
+# Image processing
+Pillow==12.1.1
+opencv-python==4.13.0.92
+
+# Numerical computing
+numpy==2.4.3
+
+# Intel RealSense SDK
+pyrealsense2==2.56.5.9235

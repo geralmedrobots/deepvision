@@ -1,0 +1,60 @@
+# =============================================================================
+# DeepVision – .dockerignore
+# =============================================================================
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# pytest / coverage artefacts
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# IDE / editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Docker files themselves (not needed inside the image)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# CI / DevOps configs (not needed at runtime)
+.github/
+Makefile
+
+# Docs
+*.md
+*.rst
+docs/
+
+# Test directory
+tests/
+
+# Temporary / log files
+*.log
+*.tmp
+tmp/
+
+# Data directory (mounted as a volume at runtime)
+data/

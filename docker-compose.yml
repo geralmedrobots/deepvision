@@ -1,0 +1,69 @@
+# =============================================================================
+# DeepVision – docker-compose.yml
+# =============================================================================
+# Services:
+#   app      – main DeepVision application (GUI via X11 / host display)
+#   test     – runs the test suite in CI (no display required)
+# =============================================================================
+
+version: "3.9"
+
+# ---------------------------------------------------------------------------
+# Shared base configuration (YAML anchor)
+# ---------------------------------------------------------------------------
+x-app-base: &app-base
+  build:
+    context: .
+    dockerfile: Dockerfile
+    target: runtime
+  image: deepvision:latest
+  environment:
+    - DISPLAY=${DISPLAY:-:0}
+    - PYTHONUNBUFFERED=1
+
+services:
+
+  # --------------------------------------------------------------------------
+  # Main application
+  # --------------------------------------------------------------------------
+  app:
+    <<: *app-base
+    container_name: deepvision_app
+    restart: unless-stopped
+    # Forward host X11 socket so Tkinter can open windows on the host display
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw   # X11 socket (Linux / WSLg)
+      - deepvision_data:/home/deepvision/app/data  # persistent patient data
+    # USB passthrough for Intel RealSense camera (Linux host)
+    # On Windows use --device in `docker run` or WSL2 usbipd-win
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    privileged: false
+    network_mode: host      # easiest X11 auth on Linux; change if needed
+    stdin_open: true
+    tty: true
+    command: python main.py
+
+  # --------------------------------------------------------------------------
+  # Test runner (no GUI / no camera required)
+  # --------------------------------------------------------------------------
+  test:
+    <<: *app-base
+    container_name: deepvision_test
+    environment:
+      - PYTHONUNBUFFERED=1
+      - CI=true
+    volumes:
+      - .:/home/deepvision/app   # mount source so tests reflect latest code
+    command: >
+      sh -c "pip install --quiet pytest pytest-cov &&
+             python -m pytest tests/ --tb=short --cov=biovision --cov-report=xml --cov-report=term-missing"
+    profiles:
+      - ci   # only started when `--profile ci` is passed
+
+# ---------------------------------------------------------------------------
+# Named volumes
+# ---------------------------------------------------------------------------
+volumes:
+  deepvision_data:
+    driver: local
